@@ -3,6 +3,7 @@ import { Player } from "./player.js";
 import { Renderer } from "./renderer.js";
 import { CobaltSolenoid } from "./solenoid.js";
 import { PinLock } from "./pinlock.js";
+import { SoundEngine } from "./audio.js";
 
 export const GAME_STATES = {
     MENU: "MENU",
@@ -38,6 +39,7 @@ export class Game {
         this.targetSequence = ["N1", "N2", "N3"];
         this.sequenceIndex = 0;
         this.pinLock = new PinLock(20, 120, 3);
+        this.sound = new SoundEngine();
         this.level = null;
 
         this.loadLevel(0, GAME_STATES.MENU);
@@ -71,6 +73,8 @@ export class Game {
     }
 
     startGame() {
+        this.sound.ensureContext();
+        this.sound.startMusic();
         this.score = 0;
         this.lives = 3;
         this.loadLevel(0, GAME_STATES.PLAYING);
@@ -155,6 +159,7 @@ export class Game {
     }
 
     handlePlayerHit() {
+        this.sound.playHit();
         this.lives -= 1;
         this.updateHud();
 
@@ -193,6 +198,7 @@ export class Game {
                     this.sequenceIndex = 0;
                 }
                 this.timingFeedback = { text: "EMP SURGE! NODES OFFLINE", color: "#38bdf8", timer: 1.4 };
+                this.sound.playEmp();
             }
         }
         if (this.disturbanceTimer > 0) {
@@ -232,12 +238,14 @@ export class Game {
             if (this.player.intersects(coinRect)) {
                 coin.collected = true;
                 this.score += 100;
+                this.sound.playCoin();
                 this.updateHud();
             }
         }
 
         // Check goal reached
         if (this.player.intersects(this.level.goal)) {
+            this.sound.playWin();
             const isLastLevel = this.currentLevelIndex >= LEVELS.length - 1;
 
             if (isLastLevel) {
@@ -314,6 +322,7 @@ export class Game {
         const expectedId = this.targetSequence[this.sequenceIndex];
         const matchesSequence = isOnBeat && node.id === expectedId;
 
+        this.sound.playPulse(isOnBeat);
         if (dist <= 0.15) {
             this.score += 50;
             this.timingFeedback = { text: "PERFECT! +50", color: "#fde047", timer: 0.9 };

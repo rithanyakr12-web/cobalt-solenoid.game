@@ -265,19 +265,33 @@ export class Renderer {
             ctx.fillRect(h.x, h.y, h.width, h.height);
         }
 
-        // Coins
-        ctx.fillStyle = "#ffd166";
-        for (const coin of coins) {
+        // Coins (bobbing + shine)
+        for (let i = 0; i < coins.length; i++) {
+            const coin = coins[i];
             if (coin.collected) continue;
+            const bob = Math.sin(this.time * 4 + i) * 3;
+            ctx.fillStyle = "#ffd166";
             ctx.beginPath();
-            ctx.arc(coin.x, coin.y, 9, 0, Math.PI * 2);
+            ctx.arc(coin.x, coin.y + bob, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#fff3b0";
+            ctx.beginPath();
+            ctx.arc(coin.x - 2, coin.y + bob - 2, 3, 0, Math.PI * 2);
             ctx.fill();
         }
 
-        // Goal portal
+        // Goal portal (pulsing energy)
         const g = level.goal;
-        ctx.fillStyle = "#38bdf8";
+        const portalPulse = 0.7 + 0.3 * Math.sin(this.time * 5);
+        ctx.save();
+        ctx.fillStyle = `rgba(56, 189, 248, ${portalPulse})`;
+        ctx.shadowColor = "#38bdf8";
+        ctx.shadowBlur = 14;
         ctx.fillRect(g.x, g.y, g.width, g.height);
+        ctx.strokeStyle = "#e0f2fe";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(g.x + 4, g.y + 4, g.width - 8, g.height - 8);
+        ctx.restore();
 
         // Player
         player.draw(ctx);

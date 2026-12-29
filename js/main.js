@@ -44,6 +44,7 @@ const levelButtons = document.querySelectorAll("[data-level]");
 const prevLevelBtn = document.getElementById("prev-level-btn");
 const nextLevelBtn = document.getElementById("next-level-btn");
 const syncAllBtn = document.getElementById("sync-all-btn");
+const soundBtn = document.getElementById("sound-btn");
 const helpBtn = document.getElementById("help-btn");
 const pauseBtn = document.getElementById("pause-btn");
 const restartBtn = document.getElementById("restart-btn");
@@ -78,6 +79,11 @@ nextLevelBtn.addEventListener("click", () => {
 
 syncAllBtn.addEventListener("click", () => {
     game.syncAllNodes();
+});
+
+soundBtn.addEventListener("click", () => {
+    const muted = game.sound.toggleMute();
+    soundBtn.textContent = muted ? "Sound: OFF" : "Sound: ON";
 });
 
 helpBtn.addEventListener("click", () => {
