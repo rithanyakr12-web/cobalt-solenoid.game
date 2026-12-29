@@ -158,7 +158,8 @@ export class Renderer {
         selectedNodeIndex = 0,
         dt = 0.016,
         beatPhase = 0,
-        timingFeedback = null
+        timingFeedback = null,
+        pinLock = null
     ) {
         this.update(dt);
         this.drawMineBackground(level.background);
@@ -170,6 +171,12 @@ export class Renderer {
         });
 
         const ctx = this.ctx;
+
+        // Mechanical Pin Lock
+        if (pinLock) {
+            pinLock.update(dt);
+            pinLock.draw(ctx);
+        }
 
         // Rhythmic timing indicator (top-center beat ring)
         const beatX = this.canvas.width / 2;

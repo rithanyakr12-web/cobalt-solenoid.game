@@ -2,6 +2,7 @@ import { LEVELS } from "./levels.js";
 import { Player } from "./player.js";
 import { Renderer } from "./renderer.js";
 import { CobaltSolenoid } from "./solenoid.js";
+import { PinLock } from "./pinlock.js";
 
 export const GAME_STATES = {
     MENU: "MENU",
@@ -29,6 +30,7 @@ export class Game {
         this.coins = [];
         this.nodes = [];
         this.selectedNodeIndex = 0;
+        this.pinLock = new PinLock(20, 120, 3);
         this.level = null;
 
         this.loadLevel(0, GAME_STATES.MENU);
@@ -86,6 +88,7 @@ export class Game {
         ];
         this.nodes = nodeDefs.map((def) => new CobaltSolenoid(def));
         this.selectedNodeIndex = 0;
+        this.pinLock.reset();
         this.setState(nextState);
         if (nextState === GAME_STATES.PLAYING) {
             this.ui.hideOverlay();
@@ -228,11 +231,14 @@ export class Game {
         if (dist <= 0.15) {
             this.score += 50;
             this.timingFeedback = { text: "PERFECT! +50", color: "#fde047", timer: 0.9 };
+            this.pinLock.registerTimedPulse(true);
         } else if (dist <= 0.30) {
             this.score += 20;
             this.timingFeedback = { text: "GOOD! +20", color: "#22c55e", timer: 0.9 };
+            this.pinLock.registerTimedPulse(true);
         } else {
             this.timingFeedback = { text: "OFF BEAT", color: "#f87171", timer: 0.7 };
+            this.pinLock.registerTimedPulse(false);
         }
         this.updateHud();
     }
@@ -258,7 +264,8 @@ export class Game {
             this.selectedNodeIndex,
             dt,
             beatPhase,
-            this.timingFeedback
+            this.timingFeedback,
+            this.pinLock
         );
     }
 }
