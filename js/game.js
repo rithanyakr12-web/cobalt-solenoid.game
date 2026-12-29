@@ -1,10 +1,11 @@
 import { LEVELS } from "./levels.js";
 import { Player } from "./player.js";
+import { Renderer } from "./renderer.js";
 
 export class Game {
     constructor(canvas, ui) {
         this.canvas = canvas;
-        this.ctx = canvas.getContext("2d");
+        this.renderer = new Renderer(canvas);
         this.ui = ui;
 
         this.currentLevelIndex = 0;
@@ -120,37 +121,6 @@ export class Game {
     }
 
     draw() {
-        const ctx = this.ctx;
-        ctx.fillStyle = this.level.background;
-        ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-
-        // Draw platforms
-        ctx.fillStyle = "#3a3a52";
-        for (const p of this.level.platforms) {
-            ctx.fillRect(p.x, p.y, p.width, p.height);
-        }
-
-        // Draw hazards
-        ctx.fillStyle = "#f72585";
-        for (const h of this.level.hazards) {
-            ctx.fillRect(h.x, h.y, h.width, h.height);
-        }
-
-        // Draw coins
-        ctx.fillStyle = "#ffd166";
-        for (const coin of this.coins) {
-            if (coin.collected) continue;
-            ctx.beginPath();
-            ctx.arc(coin.x, coin.y, 9, 0, Math.PI * 2);
-            ctx.fill();
-        }
-
-        // Draw goal portal
-        const g = this.level.goal;
-        ctx.fillStyle = "#72efdd";
-        ctx.fillRect(g.x, g.y, g.width, g.height);
-
-        // Draw player
-        this.player.draw(ctx);
+        this.renderer.draw(this.level, this.player, this.coins);
     }
 }

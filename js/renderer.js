@@ -1,0 +1,180 @@
+export class Renderer {
+    constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+        this.time = 0;
+
+        // Ambient dust / spark particles in the mine
+        this.particles = Array.from({ length: 28 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: 1 + Math.random() * 2,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: -0.15 - Math.random() * 0.4,
+            alpha: 0.25 + Math.random() * 0.5
+        }));
+    }
+
+    update(dt = 0.016) {
+        this.time += dt;
+        for (const p of this.particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.y < -5) {
+                p.y = this.canvas.height + 5;
+                p.x = Math.random() * this.canvas.width;
+            }
+            if (p.x < 0) p.x = this.canvas.width;
+            if (p.x > this.canvas.width) p.x = 0;
+        }
+    }
+
+    drawMineBackground(baseColor = "#080f24") {
+        const ctx = this.ctx;
+        const { width, height } = this.canvas;
+
+        // Deep underground gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, height);
+        grad.addColorStop(0, "#040814");
+        grad.addColorStop(0.5, baseColor);
+        grad.addColorStop(1, "#050a18");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Distant rock strata / cavern silhouettes
+        ctx.fillStyle = "rgba(15, 29, 64, 0.45)";
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        ctx.lineTo(0, 140);
+        ctx.lineTo(120, 110);
+        ctx.lineTo(260, 165);
+        ctx.lineTo(420, 95);
+        ctx.lineTo(590, 150);
+        ctx.lineTo(720, 105);
+        ctx.lineTo(width, 135);
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fill();
+
+        // Mine support beams (vertical + cross braces)
+        ctx.fillStyle = "#162038";
+        for (let x = 90; x < width; x += 220) {
+            ctx.fillRect(x, 0, 14, height);
+            ctx.fillStyle = "#1e2c4d";
+            ctx.fillRect(x + 2, 0, 4, height);
+            ctx.fillStyle = "#162038";
+        }
+        ctx.fillRect(0, 26, width, 12);
+
+        // Ambient floating dust / sparks
+        for (const p of this.particles) {
+            ctx.fillStyle = `rgba(56, 189, 248, ${p.alpha})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    drawSolenoid(x, y, width = 76, height = 42, energized = true) {
+        const ctx = this.ctx;
+        const pulse = energized ? 0.55 + 0.45 * Math.sin(this.time * 6) : 0.2;
+
+        // Housing
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#3b82f6";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(x, y, width, height);
+        ctx.strokeRect(x, y, width, height);
+
+        // Copper / cobalt coil windings
+        const coils = 7;
+        const coilW = (width - 12) / coils;
+        for (let i = 0; i < coils; i++) {
+            const cx = x + 6 + i * coilW;
+            ctx.fillStyle = energized
+                ? `rgba(56, 189, 248, ${0.35 + pulse * 0.45})`
+                : "#475569";
+            ctx.fillRect(cx, y + 5, coilW - 2, height - 10);
+        }
+
+        // Animated electrical arc across the solenoid
+        if (energized) {
+            ctx.save();
+            ctx.strokeStyle = `rgba(125, 211, 252, ${0.5 + 0.5 * Math.sin(this.time * 18)})`;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(x + 4, y + height / 2);
+            for (let i = 1; i <= 5; i++) {
+                const ax = x + (width * i) / 6;
+                const ay = y + height / 2 + Math.sin(this.time * 25 + i * 2) * 7;
+                ctx.lineTo(ax, ay);
+            }
+            ctx.lineTo(x + width - 4, y + height / 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+    }
+
+    drawPlunger(x, y, travel = 24, phase = 0) {
+        const ctx = this.ctx;
+        const offset = ((Math.sin(this.time * 4 + phase) + 1) / 2) * travel;
+
+        // Guide collar
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(x - 10, y - 6, 20, 12);
+
+        // Moving piston shaft
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(x - 4, y + 6, 8, 18 + offset);
+
+        // Plunger head
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(x - 12, y + 24 + offset, 24, 10);
+    }
+
+    draw(level, player, coins) {
+        this.update(0.016);
+        this.drawMineBackground(level.background);
+
+        // Background mechanical solenoids & plungers
+        this.drawSolenoid(52, 54, 72, 38, true);
+        this.drawPlunger(88, 92, 20, 0);
+
+        this.drawSolenoid(660, 54, 72, 38, true);
+        this.drawPlunger(696, 92, 20, Math.PI);
+
+        const ctx = this.ctx;
+
+        // Platforms
+        ctx.fillStyle = "#1e3a8a";
+        ctx.strokeStyle = "#3b82f6";
+        ctx.lineWidth = 1;
+        for (const p of level.platforms) {
+            ctx.fillRect(p.x, p.y, p.width, p.height);
+            ctx.strokeRect(p.x, p.y, p.width, p.height);
+        }
+
+        // Hazards (energized spikes)
+        ctx.fillStyle = "#f72585";
+        for (const h of level.hazards) {
+            ctx.fillRect(h.x, h.y, h.width, h.height);
+        }
+
+        // Coins
+        ctx.fillStyle = "#ffd166";
+        for (const coin of coins) {
+            if (coin.collected) continue;
+            ctx.beginPath();
+            ctx.arc(coin.x, coin.y, 9, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Goal portal
+        const g = level.goal;
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(g.x, g.y, g.width, g.height);
+
+        // Player
+        player.draw(ctx);
+    }
+}
