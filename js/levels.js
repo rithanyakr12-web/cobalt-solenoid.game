@@ -83,10 +83,21 @@ export const LEVELS = [
     },
     {
         name: "Level 4: The Summit",
-        sequence: ["N3", "N1", "N2"],
+        sequence: ["N1", "N4", "N2", "N5", "N3", "N6"],
         background: "#0f1c1e",
         spawn: { x: 30, y: 360 },
         goal: { x: 382, y: 52, width: 36, height: 48 },
+        nodes: [
+            // Array 1 (Left)
+            { id: "N1", x: 36, y: 54, width: 62, height: 34, active: true, phase: 0 },
+            { id: "N2", x: 108, y: 54, width: 62, height: 34, active: true, phase: 0.8 },
+            // Array 2 (Center)
+            { id: "N3", x: 326, y: 54, width: 62, height: 34, active: true, phase: 1.6 },
+            { id: "N4", x: 398, y: 54, width: 62, height: 34, active: true, phase: 2.4 },
+            // Array 3 (Right)
+            { id: "N5", x: 616, y: 54, width: 62, height: 34, active: true, phase: 3.2 },
+            { id: "N6", x: 688, y: 54, width: 62, height: 34, active: true, phase: 4.0 }
+        ],
         platforms: [
             { x: 0, y: 410, width: 140, height: 40 },
             { x: 180, y: 350, width: 90, height: 18 },
