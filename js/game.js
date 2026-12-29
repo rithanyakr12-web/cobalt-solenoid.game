@@ -266,6 +266,27 @@ export class Game {
         if (node) node.toggle();
     }
 
+    syncAllNodes() {
+        if (!this.nodes.length) return;
+        let anyFired = false;
+        for (const node of this.nodes) {
+            if (node.triggerPulse()) anyFired = true;
+        }
+        if (!anyFired) return;
+
+        const beatPhase = (this.beatTime * this.pulseFrequency) % 1;
+        const dist = Math.min(beatPhase, 1 - beatPhase);
+        if (dist <= 0.25) {
+            this.score += 75;
+            this.timingFeedback = { text: "ALL NODES SYNCED! +75", color: "#38bdf8", timer: 1.0 };
+            this.pinLock.registerTimedPulse(true);
+        } else {
+            this.timingFeedback = { text: "SYNC DESYNCED", color: "#f87171", timer: 0.8 };
+            this.pinLock.registerTimedPulse(false);
+        }
+        this.updateHud();
+    }
+
     pulseSelectedNode() {
         const node = this.nodes[this.selectedNodeIndex];
         if (!node) return;
