@@ -37,6 +37,27 @@ const input = {
 
 const game = new Game(canvas, ui);
 
+const levelButtons = document.querySelectorAll("[data-level]");
+const restartBtn = document.getElementById("restart-btn");
+
+function setActiveLevelButton(index) {
+    levelButtons.forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.level) === index);
+    });
+}
+
+levelButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+        const levelIndex = Number(btn.dataset.level);
+        game.loadLevel(levelIndex);
+        setActiveLevelButton(levelIndex);
+    });
+});
+
+restartBtn.addEventListener("click", () => {
+    game.restartLevel();
+});
+
 window.addEventListener("keydown", (e) => {
     if (e.code === "ArrowLeft" || e.code === "KeyA") input.left = true;
     if (e.code === "ArrowRight" || e.code === "KeyD") input.right = true;

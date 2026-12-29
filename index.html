@@ -3,31 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2D Platformer - 4 Levels</title>
+    <title>Cobalt Runner — 2D Platformer</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <div class="game-container">
-        <header class="hud">
-            <div class="hud-item">Level: <span id="level-display">1 / 4</span></div>
-            <div class="hud-item">Score: <span id="score-display">0</span></div>
-            <div class="hud-item">Lives: <span id="lives-display">3</span></div>
+    <div class="app-shell">
+        <header class="game-header">
+            <div class="brand">
+                <h1 class="game-title">COBALT RUNNER</h1>
+                <span class="game-badge">4-Level Arcade</span>
+            </div>
+
+            <nav class="game-nav" aria-label="Game navigation">
+                <div class="level-nav" role="group" aria-label="Select level">
+                    <button class="nav-btn active" data-level="0">L1</button>
+                    <button class="nav-btn" data-level="1">L2</button>
+                    <button class="nav-btn" data-level="2">L3</button>
+                    <button class="nav-btn" data-level="3">L4</button>
+                </div>
+                <button id="restart-btn" class="nav-btn action-btn" type="button">Restart</button>
+            </nav>
         </header>
 
-        <canvas id="gameCanvas" width="800" height="450"></canvas>
-
-        <div id="overlay" class="overlay hidden">
-            <div class="overlay-content">
-                <h1 id="overlay-title">Level Complete!</h1>
-                <p id="overlay-message">Get ready for the next challenge.</p>
-                <button id="overlay-btn">Continue</button>
+        <main class="game-stage">
+            <div class="hud">
+                <div class="hud-item">Level <span id="level-display">1 / 4</span></div>
+                <div class="hud-item">Score <span id="score-display">0</span></div>
+                <div class="hud-item">Lives <span id="lives-display">3</span></div>
             </div>
-        </div>
+
+            <div class="canvas-wrapper">
+                <canvas id="gameCanvas" width="800" height="450"></canvas>
+
+                <div id="overlay" class="overlay hidden">
+                    <div class="overlay-content">
+                        <h2 id="overlay-title">Level Complete!</h2>
+                        <p id="overlay-message">Get ready for the next challenge.</p>
+                        <button id="overlay-btn" type="button">Continue</button>
+                    </div>
+                </div>
+            </div>
+        </main>
 
         <footer class="controls-hint">
             <span>Move: <strong>A / D</strong> or <strong>Arrow Keys</strong></span>
             <span>Jump: <strong>W</strong>, <strong>Up</strong>, or <strong>Space</strong></span>
-            <span>Restart Level: <strong>R</strong></span>
+            <span>Restart: <strong>R</strong></span>
         </footer>
     </div>
 
