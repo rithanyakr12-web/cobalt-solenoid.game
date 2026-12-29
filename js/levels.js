@@ -58,6 +58,7 @@ export const LEVELS = [
     },
     {
         name: "Level 3: Spike Alley",
+        sequence: ["N2", "N1", "N3"],
         background: "#1b1118",
         spawn: { x: 30, y: 360 },
         goal: { x: 740, y: 362, width: 36, height: 48 },
@@ -82,6 +83,7 @@ export const LEVELS = [
     },
     {
         name: "Level 4: The Summit",
+        sequence: ["N3", "N1", "N2"],
         background: "#0f1c1e",
         spawn: { x: 30, y: 360 },
         goal: { x: 382, y: 52, width: 36, height: 48 },

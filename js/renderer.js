@@ -162,7 +162,8 @@ export class Renderer {
         pinLock = null,
         targetSequence = [],
         sequenceIndex = 0,
-        disturbanceActive = false
+        disturbanceActive = false,
+        empTimer = 0
     ) {
         this.update(dt);
         this.drawMineBackground(level.background);
@@ -313,6 +314,19 @@ export class Renderer {
             ctx.font = "bold 13px Segoe UI, sans-serif";
             ctx.textAlign = "center";
             ctx.fillText("⚠ MAGNETIC DISTURBANCE DETECTED", this.canvas.width / 2, this.canvas.height - 14);
+            ctx.restore();
+        }
+
+        // EMP shockwave effect
+        if (empTimer > 0) {
+            const progress = 1 - empTimer / 1.2;
+            const radius = progress * Math.max(this.canvas.width, this.canvas.height);
+            ctx.save();
+            ctx.strokeStyle = `rgba(125, 211, 252, ${1 - progress})`;
+            ctx.lineWidth = 6 * (1 - progress) + 1;
+            ctx.beginPath();
+            ctx.arc(this.canvas.width / 2, this.canvas.height / 2, radius, 0, Math.PI * 2);
+            ctx.stroke();
             ctx.restore();
         }
     }

@@ -26,6 +26,8 @@ export class Game {
         this.timingFeedback = { text: "", color: "#38bdf8", timer: 0 };
         this.disturbanceTimer = 0;
         this.nextDisturbanceIn = 9;
+        this.empTimer = 0;
+        this.nextEmpIn = 14;
         this.state = GAME_STATES.MENU;
 
         this.player = new Player(0, 0);
@@ -108,6 +110,8 @@ export class Game {
         this.pinLock.reset();
         this.disturbanceTimer = 0;
         this.nextDisturbanceIn = 9;
+        this.empTimer = 0;
+        this.nextEmpIn = 14;
         this.setState(nextState);
         if (nextState === GAME_STATES.PLAYING) {
             this.ui.hideOverlay();
@@ -163,7 +167,21 @@ export class Game {
         }
         if (this.state !== GAME_STATES.PLAYING) return;
 
-        // Magnetic disturbance cycle
+        // EMP event cycle (advanced levels 3 & 4)
+        if (this.empTimer > 0) {
+            this.empTimer = Math.max(0, this.empTimer - dt);
+        } else if (this.currentLevelIndex >= 2) {
+            this.nextEmpIn -= dt;
+            if (this.nextEmpIn <= 0) {
+                this.empTimer = 1.2;
+                this.nextEmpIn = 14;
+                this.nodes.forEach((n) => n.deactivate());
+                if (this.sequenceIndex < this.targetSequence.length) {
+                    this.sequenceIndex = 0;
+                }
+                this.timingFeedback = { text: "EMP SURGE! NODES OFFLINE", color: "#38bdf8", timer: 1.4 };
+            }
+        }
         if (this.disturbanceTimer > 0) {
             this.disturbanceTimer = Math.max(0, this.disturbanceTimer - dt);
         } else {
@@ -314,7 +332,8 @@ export class Game {
             this.pinLock,
             this.targetSequence,
             this.sequenceIndex,
-            this.disturbanceTimer > 0
+            this.disturbanceTimer > 0,
+            this.empTimer
         );
     }
 }
