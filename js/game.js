@@ -63,7 +63,7 @@ export class Game {
         }
     }
 
-    update(input) {
+    update(input, dt = 0.016) {
         if (this.paused) return;
 
         const fellOff = this.player.update(
@@ -120,7 +120,7 @@ export class Game {
         }
     }
 
-    draw() {
-        this.renderer.draw(this.level, this.player, this.coins);
+    draw(dt = 0.016) {
+        this.renderer.draw(this.level, this.player, this.coins, dt);
     }
 }

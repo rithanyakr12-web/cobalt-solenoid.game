@@ -132,8 +132,8 @@ export class Renderer {
         ctx.fillRect(x - 12, y + 24 + offset, 24, 10);
     }
 
-    draw(level, player, coins) {
-        this.update(0.016);
+    draw(level, player, coins, dt = 0.016) {
+        this.update(dt);
         this.drawMineBackground(level.background);
 
         // Background mechanical solenoids & plungers

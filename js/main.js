@@ -76,9 +76,15 @@ window.addEventListener("keyup", (e) => {
     if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") input.jump = false;
 });
 
-function loop() {
-    game.update(input);
-    game.draw();
+let lastTime = 0;
+
+function loop(timestamp) {
+    if (!lastTime) lastTime = timestamp;
+    const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+    lastTime = timestamp;
+
+    game.update(input, dt);
+    game.draw(dt);
     requestAnimationFrame(loop);
 }
 
