@@ -23,6 +23,7 @@ export class Game {
         this.lives = 3;
         this.pulseFrequency = 1.5; // Hz
         this.beatTime = 0;
+        this.levelTime = 0;
         this.timingFeedback = { text: "", color: "#38bdf8", timer: 0 };
         this.disturbanceTimer = 0;
         this.nextDisturbanceIn = 9;
@@ -45,6 +46,7 @@ export class Game {
 
     setState(newState) {
         this.state = newState;
+        this.updateHud();
     }
 
     showMenu() {
@@ -112,6 +114,7 @@ export class Game {
         this.nextDisturbanceIn = 9;
         this.empTimer = 0;
         this.nextEmpIn = 14;
+        this.levelTime = 0;
         this.setState(nextState);
         if (nextState === GAME_STATES.PLAYING) {
             this.ui.hideOverlay();
@@ -135,6 +138,14 @@ export class Game {
         this.ui.livesDisplay.textContent = this.lives;
         if (this.ui.freqDisplay) {
             this.ui.freqDisplay.textContent = `${this.pulseFrequency.toFixed(1)} Hz`;
+        }
+        if (this.ui.timerDisplay) {
+            const mins = String(Math.floor(this.levelTime / 60)).padStart(2, "0");
+            const secs = String(Math.floor(this.levelTime % 60)).padStart(2, "0");
+            this.ui.timerDisplay.textContent = `${mins}:${secs}`;
+        }
+        if (this.ui.statusDisplay) {
+            this.ui.statusDisplay.textContent = this.state;
         }
     }
 
@@ -166,6 +177,8 @@ export class Game {
             this.timingFeedback.timer = Math.max(0, this.timingFeedback.timer - dt);
         }
         if (this.state !== GAME_STATES.PLAYING) return;
+        this.levelTime += dt;
+        this.updateHud();
 
         // EMP event cycle (advanced levels 3 & 4)
         if (this.empTimer > 0) {

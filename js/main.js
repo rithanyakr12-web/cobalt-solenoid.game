@@ -10,6 +10,8 @@ let overlayAction = null;
 
 const ui = {
     levelDisplay: document.getElementById("level-display"),
+    timerDisplay: document.getElementById("timer-display"),
+    statusDisplay: document.getElementById("status-display"),
     scoreDisplay: document.getElementById("score-display"),
     livesDisplay: document.getElementById("lives-display"),
     freqDisplay: document.getElementById("freq-display"),
