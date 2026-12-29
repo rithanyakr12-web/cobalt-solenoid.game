@@ -10,6 +10,8 @@ export class CobaltSolenoid {
         this.phase = phase;
         this.time = 0;
         this.energy = active ? 1 : 0;
+        this.plungerPos = active ? travel : 0;
+        this.plungerVel = 0;
     }
 
     toggle() {
@@ -35,8 +37,19 @@ export class CobaltSolenoid {
 
     update(dt = 0.016) {
         this.time += dt;
-        const target = this.active ? 1 : 0;
-        this.energy += (target - this.energy) * Math.min(1, dt * 8);
+        const targetEnergy = this.active ? 1 : 0;
+        this.energy += (targetEnergy - this.energy) * Math.min(1, dt * 8);
+
+        // Smooth spring-damped plunger movement connected to solenoid activation
+        const targetPos = this.active
+            ? this.travel * (0.75 + 0.25 * Math.sin(this.time * 5 + this.phase))
+            : 0;
+        const stiffness = this.active ? 120 : 85;
+        const damping = this.active ? 14 : 12;
+
+        const force = (targetPos - this.plungerPos) * stiffness;
+        this.plungerVel += (force - this.plungerVel * damping) * dt;
+        this.plungerPos = Math.max(0, Math.min(this.travel * 1.1, this.plungerPos + this.plungerVel * dt));
     }
 
     draw(ctx, selected = false) {
@@ -105,7 +118,7 @@ export class CobaltSolenoid {
         // Independent plunger
         const px = this.x + this.width / 2;
         const py = this.y + this.height;
-        const offset = this.energy * ((Math.sin(this.time * 4 + this.phase) + 1) / 2) * this.travel;
+        const offset = this.plungerPos;
 
         ctx.fillStyle = "#334155";
         ctx.fillRect(px - 10, py - 6, 20, 12);
