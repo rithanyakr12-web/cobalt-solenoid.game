@@ -156,9 +156,8 @@ export class Renderer {
 
         // Background mechanical solenoids & plungers
         nodes.forEach((node, idx) => {
-            const isSelected = idx === selectedNodeIndex;
-            this.drawSolenoid(node.x, node.y, node.width, node.height, true, isSelected, node.id);
-            this.drawPlunger(node.x + node.width / 2, node.y + node.height, 20, idx * Math.PI);
+            node.update(dt);
+            node.draw(this.ctx, idx === selectedNodeIndex);
         });
 
         const ctx = this.ctx;

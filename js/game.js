@@ -1,6 +1,7 @@
 import { LEVELS } from "./levels.js";
 import { Player } from "./player.js";
 import { Renderer } from "./renderer.js";
+import { CobaltSolenoid } from "./solenoid.js";
 
 export const GAME_STATES = {
     MENU: "MENU",
@@ -75,11 +76,12 @@ export class Game {
         this.level = LEVELS[index];
         this.player.reset(this.level.spawn.x, this.level.spawn.y);
         this.coins = this.level.coins.map((c) => ({ ...c, collected: false }));
-        this.nodes = this.level.nodes || [
-            { id: "N1", x: 52, y: 54, width: 72, height: 38 },
-            { id: "N2", x: 364, y: 54, width: 72, height: 38 },
-            { id: "N3", x: 660, y: 54, width: 72, height: 38 }
+        const nodeDefs = this.level.nodes || [
+            { id: "N1", x: 52, y: 54, width: 72, height: 38, active: true, phase: 0 },
+            { id: "N2", x: 364, y: 54, width: 72, height: 38, active: true, phase: Math.PI / 2 },
+            { id: "N3", x: 660, y: 54, width: 72, height: 38, active: true, phase: Math.PI }
         ];
+        this.nodes = nodeDefs.map((def) => new CobaltSolenoid(def));
         this.selectedNodeIndex = 0;
         this.setState(nextState);
         if (nextState === GAME_STATES.PLAYING) {
@@ -193,16 +195,19 @@ export class Game {
         this.selectNode(this.selectedNodeIndex + 1);
     }
 
+    toggleSelectedNode() {
+        const node = this.nodes[this.selectedNodeIndex];
+        if (node) node.toggle();
+    }
+
     handleCanvasClick(canvasX, canvasY) {
         for (let i = 0; i < this.nodes.length; i++) {
-            const n = this.nodes[i];
-            if (
-                canvasX >= n.x &&
-                canvasX <= n.x + n.width &&
-                canvasY >= n.y &&
-                canvasY <= n.y + n.height
-            ) {
-                this.selectNode(i);
+            if (this.nodes[i].contains(canvasX, canvasY)) {
+                if (this.selectedNodeIndex === i) {
+                    this.nodes[i].toggle();
+                } else {
+                    this.selectNode(i);
+                }
                 return true;
             }
         }
