@@ -82,21 +82,24 @@ export const LEVELS = [
         ]
     },
     {
-        name: "Level 4: The Summit",
-        sequence: ["N1", "N4", "N2", "N5", "N3", "N6"],
+        name: "Level 4: Final Reactor Chamber",
+        sequence: ["N1", "N3", "N5", "N7", "N2", "N4", "N6", "N8"],
         background: "#0f1c1e",
         spawn: { x: 30, y: 360 },
         goal: { x: 382, y: 52, width: 36, height: 48 },
         nodes: [
-            // Array 1 (Left)
-            { id: "N1", x: 36, y: 54, width: 62, height: 34, active: true, phase: 0 },
-            { id: "N2", x: 108, y: 54, width: 62, height: 34, active: true, phase: 0.8 },
-            // Array 2 (Center)
-            { id: "N3", x: 326, y: 54, width: 62, height: 34, active: true, phase: 1.6 },
-            { id: "N4", x: 398, y: 54, width: 62, height: 34, active: true, phase: 2.4 },
-            // Array 3 (Right)
-            { id: "N5", x: 616, y: 54, width: 62, height: 34, active: true, phase: 3.2 },
-            { id: "N6", x: 688, y: 54, width: 62, height: 34, active: true, phase: 4.0 }
+            // Array 1
+            { id: "N1", x: 24, y: 54, width: 54, height: 32, active: true, phase: 0 },
+            { id: "N2", x: 86, y: 54, width: 54, height: 32, active: true, phase: 0.6 },
+            // Array 2
+            { id: "N3", x: 224, y: 54, width: 54, height: 32, active: true, phase: 1.2 },
+            { id: "N4", x: 286, y: 54, width: 54, height: 32, active: true, phase: 1.8 },
+            // Array 3
+            { id: "N5", x: 460, y: 54, width: 54, height: 32, active: true, phase: 2.4 },
+            { id: "N6", x: 522, y: 54, width: 54, height: 32, active: true, phase: 3.0 },
+            // Array 4
+            { id: "N7", x: 660, y: 54, width: 54, height: 32, active: true, phase: 3.6 },
+            { id: "N8", x: 722, y: 54, width: 54, height: 32, active: true, phase: 4.2 }
         ],
         platforms: [
             { x: 0, y: 410, width: 140, height: 40 },
