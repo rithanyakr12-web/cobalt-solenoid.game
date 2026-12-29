@@ -12,6 +12,19 @@ export class CobaltSolenoid {
         this.energy = active ? 1 : 0;
         this.plungerPos = active ? travel : 0;
         this.plungerVel = 0;
+        this.pulseIntensity = 0;
+        this.cooldown = 0.45;
+        this.cooldownTimer = 0;
+    }
+
+    triggerPulse() {
+        if (this.cooldownTimer > 0) return false;
+        this.active = true;
+        this.pulseIntensity = 1;
+        this.cooldownTimer = this.cooldown;
+        // Drive the magnetic plunger downward with a strong impulse
+        this.plungerVel += 260;
+        return true;
     }
 
     toggle() {
@@ -37,6 +50,13 @@ export class CobaltSolenoid {
 
     update(dt = 0.016) {
         this.time += dt;
+        if (this.cooldownTimer > 0) {
+            this.cooldownTimer = Math.max(0, this.cooldownTimer - dt);
+        }
+        if (this.pulseIntensity > 0) {
+            this.pulseIntensity = Math.max(0, this.pulseIntensity - dt * 2.4);
+        }
+
         const targetEnergy = this.active ? 1 : 0;
         this.energy += (targetEnergy - this.energy) * Math.min(1, dt * 8);
 
@@ -76,10 +96,11 @@ export class CobaltSolenoid {
         // Magnetic coils
         const coils = 7;
         const coilW = (this.width - 14) / coils;
+        const glowBoost = this.pulseIntensity * 0.45;
         for (let i = 0; i < coils; i++) {
             const cx = this.x + 7 + i * coilW;
             ctx.fillStyle = this.active
-                ? `rgba(56, 189, 248, ${0.35 + pulse * 0.45})`
+                ? `rgba(56, 189, 248, ${Math.min(1, 0.35 + pulse * 0.45 + glowBoost)})`
                 : "#475569";
             ctx.fillRect(cx, this.y + 6, coilW - 2, this.height - 12);
         }
@@ -87,18 +108,25 @@ export class CobaltSolenoid {
         // Animated electrical arc when active
         if (this.active) {
             ctx.save();
-            ctx.strokeStyle = `rgba(125, 211, 252, ${0.5 + 0.5 * Math.sin(this.time * 18)})`;
-            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = `rgba(125, 211, 252, ${Math.min(1, 0.5 + 0.5 * Math.sin(this.time * 18) + this.pulseIntensity * 0.5)})`;
+            ctx.lineWidth = 1.5 + this.pulseIntensity * 2;
             ctx.beginPath();
             ctx.moveTo(this.x + 4, this.y + this.height / 2);
             for (let i = 1; i <= 5; i++) {
                 const ax = this.x + (this.width * i) / 6;
-                const ay = this.y + this.height / 2 + Math.sin(this.time * 25 + i * 2) * 7;
+                const ay = this.y + this.height / 2 + Math.sin(this.time * 25 + i * 2) * (7 + this.pulseIntensity * 5);
                 ctx.lineTo(ax, ay);
             }
             ctx.lineTo(this.x + this.width - 4, this.y + this.height / 2);
             ctx.stroke();
             ctx.restore();
+        }
+
+        // Cooldown bar along bottom of housing
+        if (this.cooldownTimer > 0) {
+            const ratio = this.cooldownTimer / this.cooldown;
+            ctx.fillStyle = "#f59e0b";
+            ctx.fillRect(this.x + 2, this.y + this.height - 3, (this.width - 4) * ratio, 2);
         }
 
         // Activation indicator LED

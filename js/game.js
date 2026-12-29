@@ -200,14 +200,16 @@ export class Game {
         if (node) node.toggle();
     }
 
+    pulseSelectedNode() {
+        const node = this.nodes[this.selectedNodeIndex];
+        if (node) node.triggerPulse();
+    }
+
     handleCanvasClick(canvasX, canvasY) {
         for (let i = 0; i < this.nodes.length; i++) {
             if (this.nodes[i].contains(canvasX, canvasY)) {
-                if (this.selectedNodeIndex === i) {
-                    this.nodes[i].toggle();
-                } else {
-                    this.selectNode(i);
-                }
+                this.selectNode(i);
+                this.nodes[i].triggerPulse();
                 return true;
             }
         }

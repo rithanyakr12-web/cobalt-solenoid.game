@@ -76,6 +76,9 @@ window.addEventListener("keydown", (e) => {
         input.jump = true;
         e.preventDefault();
     }
+    if (e.code === "Space") {
+        game.pulseSelectedNode();
+    }
     if (e.code === "KeyE") {
         game.toggleSelectedNode();
     }
