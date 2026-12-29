@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D Platformer - 4 Levels</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="game-container">
+        <header class="hud">
+            <div class="hud-item">Level: <span id="level-display">1 / 4</span></div>
+            <div class="hud-item">Score: <span id="score-display">0</span></div>
+            <div class="hud-item">Lives: <span id="lives-display">3</span></div>
+        </header>
+
+        <canvas id="gameCanvas" width="800" height="450"></canvas>
+
+        <div id="overlay" class="overlay hidden">
+            <div class="overlay-content">
+                <h1 id="overlay-title">Level Complete!</h1>
+                <p id="overlay-message">Get ready for the next challenge.</p>
+                <button id="overlay-btn">Continue</button>
+            </div>
+        </div>
+
+        <footer class="controls-hint">
+            <span>Move: <strong>A / D</strong> or <strong>Arrow Keys</strong></span>
+            <span>Jump: <strong>W</strong>, <strong>Up</strong>, or <strong>Space</strong></span>
+            <span>Restart Level: <strong>R</strong></span>
+        </footer>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
