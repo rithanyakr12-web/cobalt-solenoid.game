@@ -41,6 +41,8 @@ const input = {
 const game = new Game(canvas, ui);
 
 const levelButtons = document.querySelectorAll("[data-level]");
+const prevLevelBtn = document.getElementById("prev-level-btn");
+const nextLevelBtn = document.getElementById("next-level-btn");
 const syncAllBtn = document.getElementById("sync-all-btn");
 const helpBtn = document.getElementById("help-btn");
 const pauseBtn = document.getElementById("pause-btn");
@@ -60,6 +62,18 @@ levelButtons.forEach((btn) => {
         game.loadLevel(levelIndex);
         setActiveLevelButton(levelIndex);
     });
+});
+
+prevLevelBtn.addEventListener("click", () => {
+    const prevIndex = (game.currentLevelIndex - 1 + levelButtons.length) % levelButtons.length;
+    game.loadLevel(prevIndex);
+    setActiveLevelButton(prevIndex);
+});
+
+nextLevelBtn.addEventListener("click", () => {
+    const nextIndex = (game.currentLevelIndex + 1) % levelButtons.length;
+    game.loadLevel(nextIndex);
+    setActiveLevelButton(nextIndex);
 });
 
 syncAllBtn.addEventListener("click", () => {
