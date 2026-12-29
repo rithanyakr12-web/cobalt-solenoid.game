@@ -2,6 +2,14 @@ import { LEVELS } from "./levels.js";
 import { Player } from "./player.js";
 import { Renderer } from "./renderer.js";
 
+export const GAME_STATES = {
+    MENU: "MENU",
+    PLAYING: "PLAYING",
+    PAUSED: "PAUSED",
+    VICTORY: "VICTORY",
+    GAME_OVER: "GAME_OVER"
+};
+
 export class Game {
     constructor(canvas, ui) {
         this.canvas = canvas;
@@ -11,22 +19,64 @@ export class Game {
         this.currentLevelIndex = 0;
         this.score = 0;
         this.lives = 3;
-        this.paused = false;
+        this.state = GAME_STATES.MENU;
 
         this.player = new Player(0, 0);
         this.coins = [];
         this.level = null;
 
-        this.loadLevel(this.currentLevelIndex);
+        this.loadLevel(0, GAME_STATES.MENU);
+        this.showMenu();
     }
 
-    loadLevel(index) {
+    setState(newState) {
+        this.state = newState;
+    }
+
+    showMenu() {
+        this.setState(GAME_STATES.MENU);
+        this.ui.showOverlay(
+            "COBALT RUNNER",
+            "Navigate the mine, collect coins, and reach the portal across 4 levels.",
+            "Start Game",
+            () => this.startGame()
+        );
+    }
+
+    startGame() {
+        this.score = 0;
+        this.lives = 3;
+        this.loadLevel(0, GAME_STATES.PLAYING);
+    }
+
+    togglePause() {
+        if (this.state === GAME_STATES.PLAYING) {
+            this.setState(GAME_STATES.PAUSED);
+            this.ui.showOverlay(
+                "Paused",
+                "Take a breather. Ready to continue?",
+                "Resume",
+                () => this.resumeGame()
+            );
+        } else if (this.state === GAME_STATES.PAUSED) {
+            this.resumeGame();
+        }
+    }
+
+    resumeGame() {
+        this.setState(GAME_STATES.PLAYING);
+        this.ui.hideOverlay();
+    }
+
+    loadLevel(index, nextState = GAME_STATES.PLAYING) {
         this.currentLevelIndex = index;
         this.level = LEVELS[index];
         this.player.reset(this.level.spawn.x, this.level.spawn.y);
         this.coins = this.level.coins.map((c) => ({ ...c, collected: false }));
-        this.paused = false;
-        this.ui.hideOverlay();
+        this.setState(nextState);
+        if (nextState === GAME_STATES.PLAYING) {
+            this.ui.hideOverlay();
+        }
         this.updateHud();
     }
 
@@ -51,7 +101,7 @@ export class Game {
         this.updateHud();
 
         if (this.lives <= 0) {
-            this.paused = true;
+            this.setState(GAME_STATES.GAME_OVER);
             this.ui.showOverlay(
                 "Game Over",
                 `Final Score: ${this.score}. Better luck next time!`,
@@ -64,7 +114,7 @@ export class Game {
     }
 
     update(input, dt = 0.016) {
-        if (this.paused) return;
+        if (this.state !== GAME_STATES.PLAYING) return;
 
         const fellOff = this.player.update(
             input,
@@ -99,17 +149,18 @@ export class Game {
 
         // Check goal reached
         if (this.player.intersects(this.level.goal)) {
-            this.paused = true;
             const isLastLevel = this.currentLevelIndex >= LEVELS.length - 1;
 
             if (isLastLevel) {
+                this.setState(GAME_STATES.VICTORY);
                 this.ui.showOverlay(
-                    "You Win!",
+                    "Victory!",
                     `You completed all ${LEVELS.length} levels with a score of ${this.score}!`,
                     "Play Again",
                     () => this.restartGame()
                 );
             } else {
+                this.setState(GAME_STATES.PAUSED);
                 this.ui.showOverlay(
                     `${this.level.name} Complete!`,
                     "Ready for the next level?",

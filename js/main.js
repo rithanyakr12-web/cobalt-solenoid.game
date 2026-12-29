@@ -38,6 +38,7 @@ const input = {
 const game = new Game(canvas, ui);
 
 const levelButtons = document.querySelectorAll("[data-level]");
+const pauseBtn = document.getElementById("pause-btn");
 const restartBtn = document.getElementById("restart-btn");
 
 function setActiveLevelButton(index) {
@@ -54,6 +55,10 @@ levelButtons.forEach((btn) => {
     });
 });
 
+pauseBtn.addEventListener("click", () => {
+    game.togglePause();
+});
+
 restartBtn.addEventListener("click", () => {
     game.restartLevel();
 });
@@ -67,6 +72,9 @@ window.addEventListener("keydown", (e) => {
     }
     if (e.code === "KeyR") {
         game.restartLevel();
+    }
+    if (e.code === "KeyP" || e.code === "Escape") {
+        game.togglePause();
     }
 });
 
