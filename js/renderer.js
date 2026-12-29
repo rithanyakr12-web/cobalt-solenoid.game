@@ -281,6 +281,16 @@ export class Renderer {
         // Player
         player.draw(ctx);
 
+        // Beginner hint banner (if level defines one)
+        if (level.hint) {
+            ctx.save();
+            ctx.fillStyle = "rgba(148, 163, 184, 0.9)";
+            ctx.font = "12px Segoe UI, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(level.hint, this.canvas.width / 2, this.canvas.height - 34);
+            ctx.restore();
+        }
+
         // Magnetic disturbance warning effects
         if (disturbanceActive) {
             const flash = 0.35 + 0.35 * Math.sin(this.time * 16);

@@ -12,23 +12,27 @@
 export const LEVELS = [
     {
         name: "Level 1: First Steps",
+        hint: "TIP: Move with Arrows, select nodes with A/D, pulse on beat with Space!",
         background: "#0d1321",
         spawn: { x: 40, y: 360 },
         goal: { x: 730, y: 200, width: 36, height: 48 },
+        nodes: [
+            { id: "N1", x: 180, y: 54, width: 72, height: 38, active: true, phase: 0 },
+            { id: "N2", x: 540, y: 54, width: 72, height: 38, active: true, phase: Math.PI }
+        ],
+        sequence: ["N1", "N2"],
         platforms: [
             { x: 0, y: 410, width: 800, height: 40 },
-            { x: 160, y: 340, width: 120, height: 18 },
-            { x: 340, y: 280, width: 120, height: 18 },
+            { x: 160, y: 340, width: 140, height: 18 },
+            { x: 340, y: 280, width: 140, height: 18 },
             { x: 520, y: 248, width: 250, height: 18 }
         ],
         coins: [
-            { x: 210, y: 310 },
-            { x: 390, y: 250 },
+            { x: 230, y: 310 },
+            { x: 410, y: 250 },
             { x: 600, y: 218 }
         ],
-        hazards: [
-            { x: 280, y: 394, width: 60, height: 16 }
-        ]
+        hazards: []
     },
     {
         name: "Level 2: Gap Runner",
