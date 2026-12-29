@@ -12,6 +12,7 @@ const ui = {
     levelDisplay: document.getElementById("level-display"),
     scoreDisplay: document.getElementById("score-display"),
     livesDisplay: document.getElementById("lives-display"),
+    freqDisplay: document.getElementById("freq-display"),
     showOverlay(title, message, buttonText, onAction) {
         overlayTitle.textContent = title;
         overlayMessage.textContent = message;
@@ -40,6 +41,8 @@ const game = new Game(canvas, ui);
 const levelButtons = document.querySelectorAll("[data-level]");
 const pauseBtn = document.getElementById("pause-btn");
 const restartBtn = document.getElementById("restart-btn");
+const freqDownBtn = document.getElementById("freq-down");
+const freqUpBtn = document.getElementById("freq-up");
 
 function setActiveLevelButton(index) {
     levelButtons.forEach((btn) => {
@@ -61,6 +64,14 @@ pauseBtn.addEventListener("click", () => {
 
 restartBtn.addEventListener("click", () => {
     game.restartLevel();
+});
+
+freqDownBtn.addEventListener("click", () => {
+    game.adjustFrequency(-0.2);
+});
+
+freqUpBtn.addEventListener("click", () => {
+    game.adjustFrequency(0.2);
 });
 
 window.addEventListener("keydown", (e) => {

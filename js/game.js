@@ -20,6 +20,9 @@ export class Game {
         this.currentLevelIndex = 0;
         this.score = 0;
         this.lives = 3;
+        this.pulseFrequency = 1.5; // Hz
+        this.beatTime = 0;
+        this.timingFeedback = { text: "", color: "#38bdf8", timer: 0 };
         this.state = GAME_STATES.MENU;
 
         this.player = new Player(0, 0);
@@ -104,6 +107,14 @@ export class Game {
         this.ui.levelDisplay.textContent = `${this.currentLevelIndex + 1} / ${LEVELS.length}`;
         this.ui.scoreDisplay.textContent = this.score;
         this.ui.livesDisplay.textContent = this.lives;
+        if (this.ui.freqDisplay) {
+            this.ui.freqDisplay.textContent = `${this.pulseFrequency.toFixed(1)} Hz`;
+        }
+    }
+
+    adjustFrequency(delta) {
+        this.pulseFrequency = Math.max(0.5, Math.min(3.5, Math.round((this.pulseFrequency + delta) * 10) / 10));
+        this.updateHud();
     }
 
     handlePlayerHit() {
@@ -124,6 +135,10 @@ export class Game {
     }
 
     update(input, dt = 0.016) {
+        this.beatTime += dt;
+        if (this.timingFeedback.timer > 0) {
+            this.timingFeedback.timer = Math.max(0, this.timingFeedback.timer - dt);
+        }
         if (this.state !== GAME_STATES.PLAYING) return;
 
         const fellOff = this.player.update(
@@ -202,7 +217,24 @@ export class Game {
 
     pulseSelectedNode() {
         const node = this.nodes[this.selectedNodeIndex];
-        if (node) node.triggerPulse();
+        if (!node) return;
+        const fired = node.triggerPulse();
+        if (!fired) return;
+
+        // Evaluate rhythmic timing against beatPhase (0..1, target is near 0 or 1)
+        const beatPhase = (this.beatTime * this.pulseFrequency) % 1;
+        const dist = Math.min(beatPhase, 1 - beatPhase);
+
+        if (dist <= 0.15) {
+            this.score += 50;
+            this.timingFeedback = { text: "PERFECT! +50", color: "#fde047", timer: 0.9 };
+        } else if (dist <= 0.30) {
+            this.score += 20;
+            this.timingFeedback = { text: "GOOD! +20", color: "#22c55e", timer: 0.9 };
+        } else {
+            this.timingFeedback = { text: "OFF BEAT", color: "#f87171", timer: 0.7 };
+        }
+        this.updateHud();
     }
 
     handleCanvasClick(canvasX, canvasY) {
@@ -217,13 +249,16 @@ export class Game {
     }
 
     draw(dt = 0.016) {
+        const beatPhase = (this.beatTime * this.pulseFrequency) % 1;
         this.renderer.draw(
             this.level,
             this.player,
             this.coins,
             this.nodes,
             this.selectedNodeIndex,
-            dt
+            dt,
+            beatPhase,
+            this.timingFeedback
         );
     }
 }

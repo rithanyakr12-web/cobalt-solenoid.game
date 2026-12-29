@@ -150,7 +150,16 @@ export class Renderer {
         ctx.fillRect(x - 12, y + 24 + offset, 24, 10);
     }
 
-    draw(level, player, coins, nodes = [], selectedNodeIndex = 0, dt = 0.016) {
+    draw(
+        level,
+        player,
+        coins,
+        nodes = [],
+        selectedNodeIndex = 0,
+        dt = 0.016,
+        beatPhase = 0,
+        timingFeedback = null
+    ) {
         this.update(dt);
         this.drawMineBackground(level.background);
 
@@ -161,6 +170,30 @@ export class Renderer {
         });
 
         const ctx = this.ctx;
+
+        // Rhythmic timing indicator (top-center beat ring)
+        const beatX = this.canvas.width / 2;
+        const beatY = 26;
+        const ringRadius = 10 + (1 - beatPhase) * 14;
+        ctx.save();
+        ctx.strokeStyle = beatPhase < 0.15 || beatPhase > 0.85 ? "#fde047" : "rgba(56, 189, 248, 0.5)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(beatX, beatY, ringRadius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = beatPhase < 0.15 || beatPhase > 0.85 ? "#fde047" : "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(beatX, beatY, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (timingFeedback && timingFeedback.timer > 0) {
+            ctx.fillStyle = timingFeedback.color;
+            ctx.font = "bold 14px Segoe UI, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(timingFeedback.text, beatX, beatY + 34);
+        }
+        ctx.restore();
 
         // Platforms
         ctx.fillStyle = "#1e3a8a";
