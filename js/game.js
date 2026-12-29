@@ -23,6 +23,8 @@ export class Game {
 
         this.player = new Player(0, 0);
         this.coins = [];
+        this.nodes = [];
+        this.selectedNodeIndex = 0;
         this.level = null;
 
         this.loadLevel(0, GAME_STATES.MENU);
@@ -73,6 +75,12 @@ export class Game {
         this.level = LEVELS[index];
         this.player.reset(this.level.spawn.x, this.level.spawn.y);
         this.coins = this.level.coins.map((c) => ({ ...c, collected: false }));
+        this.nodes = this.level.nodes || [
+            { id: "N1", x: 52, y: 54, width: 72, height: 38 },
+            { id: "N2", x: 364, y: 54, width: 72, height: 38 },
+            { id: "N3", x: 660, y: 54, width: 72, height: 38 }
+        ];
+        this.selectedNodeIndex = 0;
         this.setState(nextState);
         if (nextState === GAME_STATES.PLAYING) {
             this.ui.hideOverlay();
@@ -171,7 +179,44 @@ export class Game {
         }
     }
 
+    selectNode(index) {
+        if (!this.nodes.length) return;
+        const len = this.nodes.length;
+        this.selectedNodeIndex = ((index % len) + len) % len;
+    }
+
+    selectPrevNode() {
+        this.selectNode(this.selectedNodeIndex - 1);
+    }
+
+    selectNextNode() {
+        this.selectNode(this.selectedNodeIndex + 1);
+    }
+
+    handleCanvasClick(canvasX, canvasY) {
+        for (let i = 0; i < this.nodes.length; i++) {
+            const n = this.nodes[i];
+            if (
+                canvasX >= n.x &&
+                canvasX <= n.x + n.width &&
+                canvasY >= n.y &&
+                canvasY <= n.y + n.height
+            ) {
+                this.selectNode(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
     draw(dt = 0.016) {
-        this.renderer.draw(this.level, this.player, this.coins, dt);
+        this.renderer.draw(
+            this.level,
+            this.player,
+            this.coins,
+            this.nodes,
+            this.selectedNodeIndex,
+            dt
+        );
     }
 }

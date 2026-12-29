@@ -64,6 +64,12 @@ restartBtn.addEventListener("click", () => {
 });
 
 window.addEventListener("keydown", (e) => {
+    if (e.code === "KeyA") {
+        game.selectPrevNode();
+    }
+    if (e.code === "KeyD") {
+        game.selectNextNode();
+    }
     if (e.code === "ArrowLeft" || e.code === "KeyA") input.left = true;
     if (e.code === "ArrowRight" || e.code === "KeyD") input.right = true;
     if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") {
@@ -76,6 +82,15 @@ window.addEventListener("keydown", (e) => {
     if (e.code === "KeyP" || e.code === "Escape") {
         game.togglePause();
     }
+});
+
+canvas.addEventListener("click", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const canvasX = (e.clientX - rect.left) * scaleX;
+    const canvasY = (e.clientY - rect.top) * scaleY;
+    game.handleCanvasClick(canvasX, canvasY);
 });
 
 window.addEventListener("keyup", (e) => {

@@ -75,13 +75,24 @@ export class Renderer {
         }
     }
 
-    drawSolenoid(x, y, width = 76, height = 42, energized = true) {
+    drawSolenoid(x, y, width = 76, height = 42, energized = true, selected = false, label = "") {
         const ctx = this.ctx;
         const pulse = energized ? 0.55 + 0.45 * Math.sin(this.time * 6) : 0.2;
 
+        // Highlight ring for currently selected node
+        if (selected) {
+            ctx.save();
+            ctx.strokeStyle = "#fde047";
+            ctx.lineWidth = 3;
+            ctx.shadowColor = "#fde047";
+            ctx.shadowBlur = 12;
+            ctx.strokeRect(x - 4, y - 4, width + 8, height + 8);
+            ctx.restore();
+        }
+
         // Housing
         ctx.fillStyle = "#1e293b";
-        ctx.strokeStyle = "#3b82f6";
+        ctx.strokeStyle = selected ? "#fde047" : "#3b82f6";
         ctx.lineWidth = 1.5;
         ctx.fillRect(x, y, width, height);
         ctx.strokeRect(x, y, width, height);
@@ -113,6 +124,13 @@ export class Renderer {
             ctx.stroke();
             ctx.restore();
         }
+
+        if (label) {
+            ctx.fillStyle = selected ? "#fde047" : "#94a3b8";
+            ctx.font = "bold 11px Segoe UI, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(label, x + width / 2, y - 8);
+        }
     }
 
     drawPlunger(x, y, travel = 24, phase = 0) {
@@ -132,16 +150,16 @@ export class Renderer {
         ctx.fillRect(x - 12, y + 24 + offset, 24, 10);
     }
 
-    draw(level, player, coins, dt = 0.016) {
+    draw(level, player, coins, nodes = [], selectedNodeIndex = 0, dt = 0.016) {
         this.update(dt);
         this.drawMineBackground(level.background);
 
         // Background mechanical solenoids & plungers
-        this.drawSolenoid(52, 54, 72, 38, true);
-        this.drawPlunger(88, 92, 20, 0);
-
-        this.drawSolenoid(660, 54, 72, 38, true);
-        this.drawPlunger(696, 92, 20, Math.PI);
+        nodes.forEach((node, idx) => {
+            const isSelected = idx === selectedNodeIndex;
+            this.drawSolenoid(node.x, node.y, node.width, node.height, true, isSelected, node.id);
+            this.drawPlunger(node.x + node.width / 2, node.y + node.height, 20, idx * Math.PI);
+        });
 
         const ctx = this.ctx;
 
