@@ -39,6 +39,7 @@ const input = {
 const game = new Game(canvas, ui);
 
 const levelButtons = document.querySelectorAll("[data-level]");
+const helpBtn = document.getElementById("help-btn");
 const pauseBtn = document.getElementById("pause-btn");
 const restartBtn = document.getElementById("restart-btn");
 const freqDownBtn = document.getElementById("freq-down");
@@ -56,6 +57,10 @@ levelButtons.forEach((btn) => {
         game.loadLevel(levelIndex);
         setActiveLevelButton(levelIndex);
     });
+});
+
+helpBtn.addEventListener("click", () => {
+    game.showInstructions();
 });
 
 pauseBtn.addEventListener("click", () => {

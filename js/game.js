@@ -55,6 +55,17 @@ export class Game {
         );
     }
 
+    showInstructions() {
+        const wasPlaying = this.state === GAME_STATES.PLAYING;
+        this.setState(GAME_STATES.PAUSED);
+        this.ui.showOverlay(
+            "How to Play",
+            "Move with Arrow Keys & jump with Up/W. Select solenoid nodes with A/D or click, and press Space on the beat to unlock pins and sync nodes. Reach the cyan portal to complete each level!",
+            wasPlaying ? "Resume" : "Back to Menu",
+            () => (wasPlaying ? this.resumeGame() : this.showMenu())
+        );
+    }
+
     startGame() {
         this.score = 0;
         this.lives = 3;
@@ -210,7 +221,7 @@ export class Game {
                 this.setState(GAME_STATES.PAUSED);
                 this.ui.showOverlay(
                     `${this.level.name} Complete!`,
-                    "Ready for the next level?",
+                    `Score: ${this.score} — Ready for Level ${this.currentLevelIndex + 2}?`,
                     "Next Level",
                     () => this.loadLevel(this.currentLevelIndex + 1)
                 );
