@@ -30,6 +30,8 @@ export class Game {
         this.coins = [];
         this.nodes = [];
         this.selectedNodeIndex = 0;
+        this.targetSequence = ["N1", "N2", "N3"];
+        this.sequenceIndex = 0;
         this.pinLock = new PinLock(20, 120, 3);
         this.level = null;
 
@@ -88,6 +90,8 @@ export class Game {
         ];
         this.nodes = nodeDefs.map((def) => new CobaltSolenoid(def));
         this.selectedNodeIndex = 0;
+        this.targetSequence = this.level.sequence || ["N1", "N2", "N3"];
+        this.sequenceIndex = 0;
         this.pinLock.reset();
         this.setState(nextState);
         if (nextState === GAME_STATES.PLAYING) {
@@ -228,6 +232,10 @@ export class Game {
         const beatPhase = (this.beatTime * this.pulseFrequency) % 1;
         const dist = Math.min(beatPhase, 1 - beatPhase);
 
+        const isOnBeat = dist <= 0.30;
+        const expectedId = this.targetSequence[this.sequenceIndex];
+        const matchesSequence = isOnBeat && node.id === expectedId;
+
         if (dist <= 0.15) {
             this.score += 50;
             this.timingFeedback = { text: "PERFECT! +50", color: "#fde047", timer: 0.9 };
@@ -239,6 +247,18 @@ export class Game {
         } else {
             this.timingFeedback = { text: "OFF BEAT", color: "#f87171", timer: 0.7 };
             this.pinLock.registerTimedPulse(false);
+        }
+
+        if (matchesSequence) {
+            this.sequenceIndex += 1;
+            if (this.sequenceIndex >= this.targetSequence.length) {
+                this.score += 150;
+                this.timingFeedback = { text: "SYNC COMPLETE! +150", color: "#38bdf8", timer: 1.2 };
+            }
+        } else if (!isOnBeat || node.id !== expectedId) {
+            if (this.sequenceIndex < this.targetSequence.length) {
+                this.sequenceIndex = 0;
+            }
         }
         this.updateHud();
     }
@@ -265,7 +285,9 @@ export class Game {
             dt,
             beatPhase,
             this.timingFeedback,
-            this.pinLock
+            this.pinLock,
+            this.targetSequence,
+            this.sequenceIndex
         );
     }
 }

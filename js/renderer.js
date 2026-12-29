@@ -159,23 +159,69 @@ export class Renderer {
         dt = 0.016,
         beatPhase = 0,
         timingFeedback = null,
-        pinLock = null
+        pinLock = null,
+        targetSequence = [],
+        sequenceIndex = 0
     ) {
         this.update(dt);
         this.drawMineBackground(level.background);
 
+        const ctx = this.ctx;
+
+        // Draw connection lines between solenoid nodes
+        if (nodes.length > 1) {
+            ctx.save();
+            for (let i = 0; i < nodes.length - 1; i++) {
+                const a = nodes[i];
+                const b = nodes[i + 1];
+                const synced = i < sequenceIndex;
+                ctx.strokeStyle = synced ? "#22c55e" : "rgba(59, 130, 246, 0.35)";
+                ctx.lineWidth = synced ? 3 : 1.5;
+                ctx.beginPath();
+                ctx.moveTo(a.x + a.width, a.y + a.height / 2);
+                ctx.lineTo(b.x, b.y + b.height / 2);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
         // Background mechanical solenoids & plungers
         nodes.forEach((node, idx) => {
             node.update(dt);
-            node.draw(this.ctx, idx === selectedNodeIndex);
+            node.draw(ctx, idx === selectedNodeIndex);
         });
-
-        const ctx = this.ctx;
 
         // Mechanical Pin Lock
         if (pinLock) {
             pinLock.update(dt);
             pinLock.draw(ctx);
+        }
+
+        // Synchronization progress bar
+        if (targetSequence.length > 0) {
+            const pct = Math.min(1, sequenceIndex / targetSequence.length);
+            const barW = 140;
+            const barX = this.canvas.width - barW - 20;
+            const barY = 18;
+
+            ctx.save();
+            ctx.fillStyle = "#0f172a";
+            ctx.fillRect(barX, barY, barW, 10);
+            ctx.fillStyle = pct >= 1 ? "#22c55e" : "#38bdf8";
+            ctx.fillRect(barX, barY, barW * pct, 10);
+            ctx.strokeStyle = "#3b82f6";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(barX, barY, barW, 10);
+
+            ctx.fillStyle = "#e2e8f0";
+            ctx.font = "bold 10px Segoe UI, sans-serif";
+            ctx.textAlign = "right";
+            ctx.fillText(
+                `SYNC ${sequenceIndex}/${targetSequence.length} (${targetSequence.join("→")})`,
+                barX + barW,
+                barY + 22
+            );
+            ctx.restore();
         }
 
         // Rhythmic timing indicator (top-center beat ring)
