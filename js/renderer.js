@@ -161,7 +161,8 @@ export class Renderer {
         timingFeedback = null,
         pinLock = null,
         targetSequence = [],
-        sequenceIndex = 0
+        sequenceIndex = 0,
+        disturbanceActive = false
     ) {
         this.update(dt);
         this.drawMineBackground(level.background);
@@ -279,5 +280,30 @@ export class Renderer {
 
         // Player
         player.draw(ctx);
+
+        // Magnetic disturbance warning effects
+        if (disturbanceActive) {
+            const flash = 0.35 + 0.35 * Math.sin(this.time * 16);
+            ctx.save();
+
+            // Flashing warning border
+            ctx.strokeStyle = `rgba(239, 68, 68, ${flash + 0.25})`;
+            ctx.lineWidth = 6;
+            ctx.strokeRect(3, 3, this.canvas.width - 6, this.canvas.height - 6);
+
+            // Subtle static interference lines
+            ctx.fillStyle = "rgba(248, 113, 113, 0.12)";
+            for (let i = 0; i < 6; i++) {
+                const sy = ((this.time * 180 + i * 75) % this.canvas.height);
+                ctx.fillRect(0, sy, this.canvas.width, 2);
+            }
+
+            // Warning banner
+            ctx.fillStyle = `rgba(239, 68, 68, ${0.75 + 0.25 * Math.sin(this.time * 14)})`;
+            ctx.font = "bold 13px Segoe UI, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("⚠ MAGNETIC DISTURBANCE DETECTED", this.canvas.width / 2, this.canvas.height - 14);
+            ctx.restore();
+        }
     }
 }

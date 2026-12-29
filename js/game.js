@@ -24,6 +24,8 @@ export class Game {
         this.pulseFrequency = 1.5; // Hz
         this.beatTime = 0;
         this.timingFeedback = { text: "", color: "#38bdf8", timer: 0 };
+        this.disturbanceTimer = 0;
+        this.nextDisturbanceIn = 9;
         this.state = GAME_STATES.MENU;
 
         this.player = new Player(0, 0);
@@ -93,6 +95,8 @@ export class Game {
         this.targetSequence = this.level.sequence || ["N1", "N2", "N3"];
         this.sequenceIndex = 0;
         this.pinLock.reset();
+        this.disturbanceTimer = 0;
+        this.nextDisturbanceIn = 9;
         this.setState(nextState);
         if (nextState === GAME_STATES.PLAYING) {
             this.ui.hideOverlay();
@@ -147,6 +151,17 @@ export class Game {
             this.timingFeedback.timer = Math.max(0, this.timingFeedback.timer - dt);
         }
         if (this.state !== GAME_STATES.PLAYING) return;
+
+        // Magnetic disturbance cycle
+        if (this.disturbanceTimer > 0) {
+            this.disturbanceTimer = Math.max(0, this.disturbanceTimer - dt);
+        } else {
+            this.nextDisturbanceIn -= dt;
+            if (this.nextDisturbanceIn <= 0) {
+                this.disturbanceTimer = 3.0;
+                this.nextDisturbanceIn = 10;
+            }
+        }
 
         const fellOff = this.player.update(
             input,
@@ -287,7 +302,8 @@ export class Game {
             this.timingFeedback,
             this.pinLock,
             this.targetSequence,
-            this.sequenceIndex
+            this.sequenceIndex,
+            this.disturbanceTimer > 0
         );
     }
 }
